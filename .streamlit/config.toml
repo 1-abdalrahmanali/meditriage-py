@@ -1,9 +1,0 @@
-[browser]
-gatherUsageStats = false
-
-[theme]
-primaryColor = "#C8233C"
-base = "light"
-
-[server]
-headless = true

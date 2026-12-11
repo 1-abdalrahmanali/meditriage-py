@@ -1,7 +1,7 @@
 # 🏥 MediTriage – Smart Patient Prioritization System
 
 **Course:** Artificial Intelligence (CSC 2105) · Level 2 · Egyptian Chinese University  
-**Tech Stack:** Python 3.11+ · scikit-learn · NetworkX · NumPy / Pandas · Matplotlib / Plotly · Streamlit · pytest
+**Tech Stack:** Python 3.11+ · scikit-learn · NetworkX · NumPy / Pandas · Matplotlib · pytest (Console CLI, no GUI)
 
 MediTriage is a complete, end-to-end **Emergency Department (ED) Decision-Support System** that answers the three critical questions every crowded emergency room faces in real time:
 
@@ -9,8 +9,6 @@ MediTriage is a complete, end-to-end **Emergency Department (ED) Decision-Suppor
 2. **Where should the patient go?** → **Searching** navigates a 3-floor, 39-node hospital graph using **BFS, UCS, A\*, and Greedy** to route the patient to the nearest *available* department.
 3. **Which doctor & room treat each patient, and when?** → **Optimization** uses **Genetic Algorithm (GA), Simulated Annealing (SA), and Hill Climbing (HC)** to schedule waiting patients across doctors and rooms, minimizing weighted wait times and critical delays.
 4. **How does it hold up over a full 24-hour shift?** → **Bonus Simulation** models Poisson arrivals, random service times, and dynamic GA re-optimization across a full simulated ED day.
-
-![MediTriage Dashboard](docs/screenshots/app_dashboard.png)
 
 ---
 
@@ -45,9 +43,9 @@ MediTriage is a complete, end-to-end **Emergency Department (ED) Decision-Suppor
         │  • Schedules all waiting patients onto eligible doctors & compatible rooms
         │  • GA / SA / HC minimize weighted wait + heavy Critical (>5 min) penalties
         ▼
-  [4. SIMULATION & LIVE UI]  simulation/ed_simulation.py  +  app/Home.py & app/pages/
+  [4. SIMULATION & CONSOLE CLI]  simulation/ed_simulation.py  +  cli.py
            • Replays 24h Poisson arrivals with dynamic GA re-planning
-           • Interactive 6-page Streamlit dashboard for triage, routing, Gantt & results
+           • Interactive console-only menu for triage, routing, scheduling & simulation
 ```
 
 ---
@@ -56,46 +54,44 @@ MediTriage is a complete, end-to-end **Emergency Department (ED) Decision-Suppor
 
 Every mandatory requirement of the course rubric lives in its own dedicated, self-explanatory module:
 
-| Requirement | Folder / Files | Key Functions / Classes | Interactive UI Page |
+| Requirement | Folder / Files | Key Functions / Classes | Console CLI |
 | :--- | :--- | :--- | :--- |
-| **1. Learning** *(Supervised ML + Tuning)* | `data/generate_dataset.py`<br>`learning/train.py`<br>`learning/predict.py` | `generate()`, `triage_rule()`<br>`build_models()`, `tune_threshold()`<br>`predict()`, `explain()`, `decision_path_rules()` | `app/pages/1_Patient_Registration.py`<br>`app/pages/6_Results_and_Statistics.py` |
-| **2. Searching** *(Uninformed & Informed)* | `search/hospital_graph.py`<br>`search/algorithms.py`<br>`search/compare.py` | `build_hospital_graph()`, `goal_nodes()`<br>`bfs()`, `ucs()`, `astar()`, `greedy()`, `make_heuristic()`<br>`run_experiment()`, `draw_search()` | `app/pages/3_Hospital_Routing.py`<br>`app/pages/6_Results_and_Statistics.py` |
-| **3. Optimization** *(Meta-heuristics & CSP)* | `optimization/problem.py`<br>`optimization/algorithms.py`<br>`optimization/compare.py` | `SchedulingProblem`, `decode()`, `objective()`<br>`genetic_algorithm()`, `simulated_annealing()`, `hill_climbing()`, `fcfs()`, `priority_queue()` | `app/pages/2_Live_Queue.py`<br>`app/pages/4_Scheduling_Optimizer.py` |
+| **1. Learning** *(Supervised ML + Tuning)* | `data/generate_dataset.py`<br>`learning/train.py`<br>`learning/predict.py` | `generate()`, `triage_rule()`<br>`build_models()`, `tune_threshold()`<br>`predict()`, `explain()`, `decision_path_rules()` | `cli.py` (Option 1) |
+| **2. Searching** *(Uninformed & Informed)* | `search/hospital_graph.py`<br>`search/algorithms.py`<br>`search/compare.py` | `build_hospital_graph()`, `goal_nodes()`<br>`bfs()`, `ucs()`, `astar()`, `greedy()`, `make_heuristic()`<br>`run_experiment()`, `draw_search()` | `cli.py` (Option 2) |
+| **3. Optimization** *(Meta-heuristics & CSP)* | `optimization/problem.py`<br>`optimization/algorithms.py`<br>`optimization/compare.py` | `SchedulingProblem`, `decode()`, `objective()`<br>`genetic_algorithm()`, `simulated_annealing()`, `hill_climbing()`, `fcfs()`, `priority_queue()` | `cli.py` (Option 3) |
 | **Shared Config & Rules** | `config.py` | `FEATURES`, `PRIORITIES`, `PRIORITY_WEIGHTS`, `required_specialty()`, `red_flags()` | Used by all modules |
 
 ---
 
 ## ⭐ Bonus Features (Technical Complexity & Creativity)
 
-Beyond the three core AI pillars, MediTriage includes six engineering and AI bonus extensions:
+Beyond the three core AI pillars, MediTriage includes five console-ready engineering and AI bonus extensions:
 
 1. **24-Hour Discrete-Event ED Simulation & Probability Modeling**  
-   *Located in:* `simulation/ed_simulation.py`, `simulation/run.py`, `app/pages/5_ED_Simulation.py`  
+   *Located in:* `simulation/ed_simulation.py`, `simulation/run.py`, `cli.py`  
    Simulates ~277 patients/day arriving via a **non-homogeneous Poisson process** (Lewis–Shedler thinning with morning and evening peaks) and **log-normal** service times. The **GA re-optimization** policy dynamically re-plans the waiting queue on arrivals and *immediately* whenever a `Critical` patient arrives, plus supports **"What-if" capacity experiments** (e.g., adding a 3rd resuscitation room).
 2. **Clinical Safety-Override Layer (Out-of-Fold Threshold Tuning)**  
    *Located in:* `learning/train.py` (`tune_threshold`) & `learning/predict.py` (`apply_critical_override`)  
    Because missing a `Critical` patient (under-triage) is life-threatening, we tune a probability threshold (`t = 0.18`) on 5-fold out-of-fold training predictions: if `P(Critical) >= 0.18`, the patient is escalated to `Critical`, boosting **Critical recall from 79.3% to 97.7%**.
 3. **Explainable AI (XAI) & Automated Clinical Red Flags**  
-   *Located in:* `learning/predict.py` (`explain`, `decision_path_rules`), `config.py` (`red_flags`), `app/pages/1_Patient_Registration.py`  
-   Every triage prediction includes a *"What-if-normal"* counterfactual bar chart showing which abnormal vitals/symptoms drove the decision, the Decision Tree's `IF-THEN` rule trace, and vital-sign danger alerts (hypoxia, hypotension, severe tachycardia, low AVPU).
+   *Located in:* `learning/predict.py` (`explain`, `decision_path_rules`), `config.py` (`red_flags`), `cli.py`  
+   Every triage prediction prints a *"What-if-normal"* counterfactual table showing which abnormal vitals/symptoms drove the decision, the Decision Tree's `IF-THEN` rule trace, and vital-sign danger alerts (hypoxia, hypotension, severe tachycardia, low AVPU).
 4. **Multi-Goal, Capacity-Aware 3-Floor Graph Routing**  
    *Located in:* `search/hospital_graph.py` & `search/algorithms.py`  
    All four search algorithms (`BFS`, `UCS`, `A*`, `Greedy`) are implemented **from scratch** (NetworkX is used strictly as a graph container). Routing automatically skips full units (e.g., if `Neurology` is at full capacity, A\* reroutes to `Stroke Unit`) using a proven **admissible and consistent** multi-floor heuristic.
-5. **Interactive Multi-Page Streamlit Dashboard with Demo Clock**  
-   *Located in:* `app/Home.py`, `app/ui_common.py`, `app/pages/1..6`  
-   A live web control center featuring a sidebar clock with `+10 min` / `+30 min` fast-forward buttons, live priority alerts, interactive 3-floor Plotly hospital maps, live Gantt timelines, and pre-filled clinical demo presets (*Septic shock*, *Stroke symptoms*, etc.).
-6. **Automated Unit + UI Test Suite & One-Command Reproducibility**  
+5. **Automated Unit Test Suite & One-Command Reproducibility**  
    *Located in:* `tests/test_meditriage.py`, `run_all.py`  
-   Fixed global seed (`SEED = 42` in `config.py`) lets `python run_all.py` regenerate all datasets, models, tables, and charts identically. `pytest` verifies algorithm correctness, heuristic admissibility/consistency, schedule feasibility, simulation invariants, and headless Streamlit page rendering via `AppTest`.
+   Fixed global seed (`SEED = 42` in `config.py`) lets `python run_all.py` regenerate all datasets, models, tables, and charts identically. `pytest` verifies algorithm correctness, heuristic admissibility/consistency, schedule feasibility, simulation invariants, and console CLI flows.
 
 ---
 
 ## 📁 Clean Project Structure
 
-The codebase is organized into **22 self-explanatory Python files** (plus documentation, datasets, and generated benchmarks):
+The codebase is organized into **15 self-explanatory Python files** (plus documentation, datasets, and generated benchmarks):
 
 ```text
 meditriage-py/
+├── cli.py                                 # Console-based interactive terminal menu (no GUI)
 ├── config.py                              # Shared paths, seed, priorities, features, clinical rules
 ├── run_all.py                             # Reproduces dataset -> learning -> search -> optimization -> simulation -> summary
 ├── requirements.txt                       # Python package dependencies
@@ -127,27 +123,13 @@ meditriage-py/
 │   ├── ed_simulation.py                   # 24-hour ED simulator with Poisson arrivals & event-driven GA re-planning
 │   └── run.py                             # Runs 6 simulated days across policies and plots queue/arrival/wait charts
 │
-├── app/                                   # [BONUS: INTERACTIVE STREAMLIT DASHBOARD]
-│   ├── Home.py                            # Live ED overview: KPIs, alerts, queue, staff/rooms, and latest A* route
-│   ├── ui_common.py                       # Session state, demo clock, patient queue helpers, interactive Plotly map
-│   └── pages/
-│       ├── 1_Patient_Registration.py      # Register/quick-fill patient -> predict priority -> XAI "Why?" -> A* route
-│       ├── 2_Live_Queue.py                # Priority queue + live GA optimizer -> Gantt chart -> start treatments
-│       ├── 3_Hospital_Routing.py          # Interactive map comparing BFS, UCS, A*, Greedy with live bed occupancy
-│       ├── 4_Scheduling_Optimizer.py      # Side-by-side GA vs SA vs HC vs FCFS vs PQ lab on crowded ED snapshots
-│       ├── 5_ED_Simulation.py             # Run & replay a 24h Poisson day + "what-if" staff/room capacity sliders
-│       └── 6_Results_and_Statistics.py    # Displays all saved CSV benchmark tables and Matplotlib figures
-│
 ├── tests/
-│   └── test_meditriage.py                 # Unified test suite covering Data, Learning, Search, Optimization, Simulation & UI
-│
-├── .streamlit/
-│   └── config.toml                        # Streamlit light theme, primary crimson color, and headless server config
+│   └── test_meditriage.py                 # Unified test suite covering Data, Learning, Search, Optimization, Simulation & CLI
 │
 ├── results/
 │   ├── RESULTS_SUMMARY.md                 # Auto-generated Markdown report of all headline benchmark tables
 │   ├── tables/                            # Generated CSV/JSON/TXT benchmark outputs & classification reports
-│   └── figures/                           # Generated PNG plots for presentation & dashboard
+│   └── figures/                           # Generated PNG plots for presentation & report
 │
 └── docs/
     ├── 01_presentation_outline.md         # Slide-by-slide presentation guide & 2.5-minute demo script
@@ -155,8 +137,7 @@ meditriage-py/
     ├── 03_challenges_and_solutions.md     # 17 real engineering/AI challenges solved + future work
     ├── 04_team_task_split.md              # Clear 8-member ownership map for individual Q&A
     ├── 05_examiner_QA.md                  # 47 likely examiner questions with model answers
-    ├── 06_explanation_egyptian_arabic.md  # Full walkthrough of the project in Egyptian Arabic
-    └── screenshots/                       # Backup dashboard screenshots for presentation day
+    └── 06_explanation_egyptian_arabic.md  # Full walkthrough of the project in Egyptian Arabic
 ```
 
 ---
@@ -166,12 +147,12 @@ meditriage-py/
 ### Root & Configuration
 | File | Purpose & What It Contains |
 | :--- | :--- |
+| `cli.py` | **Console-only interactive terminal program.** Runs entirely in the command prompt with a numbered menu covering triage/XAI/red flags, 3-floor routing, scheduling optimization, 24h ED simulation & what-if capacity, and benchmark summaries. |
 | `config.py` | **Single source of truth for the entire repo.** Defines paths (`DATASET_PATH`, `MODEL_PATH`, `FIG_DIR`, `TABLE_DIR`), `SEED = 42`, priority levels (`Low`, `Medium`, `High`, `Critical`), optimizer weights (`1, 2, 5, 10`), target max waits, the 21 model `FEATURES`, medical `SPECIALTIES`, `required_specialty()` rule mapper, and `red_flags()` vital-sign danger detector. |
 | `run_all.py` | **Master reproducibility script.** Executes all 6 pipeline stages in order (`generate_dataset` → `learning.train` → `search.compare` → `optimization.compare` → `simulation.run` → `write_summary()`) and writes `results/RESULTS_SUMMARY.md`. |
-| `requirements.txt` | Lists the 10 required Python packages (`numpy`, `pandas`, `scikit-learn`, `networkx`, `matplotlib`, `plotly`, `streamlit`, `joblib`, `tabulate`, `pytest`). |
+| `requirements.txt` | Lists the 8 required Python packages (`numpy`, `pandas`, `scikit-learn`, `networkx`, `matplotlib`, `joblib`, `tabulate`, `pytest`). |
 | `pytest.ini` | Configures `pytest` with `pythonpath = .`, `testpaths = tests`, and clean warning filters. |
 | `.gitignore` | Keeps local cache/venv folders (`__pycache__/`, `*.py[cod]`, `.pytest_cache/`, `.venv/`, `venv/`) out of Git commits. |
-| `.streamlit/config.toml` | Sets the Streamlit UI theme (medical crimson `#C8233C`, light background) and disables usage telemetry. |
 
 ### `data/` — Dataset Generation
 | File | Purpose & What It Contains |
@@ -207,22 +188,10 @@ meditriage-py/
 | `simulation/ed_simulation.py` | **24-hour discrete-event ED simulator.** Generates arrival timestamps via a **non-homogeneous Poisson process** (`arrival_rate()` + `poisson_arrivals()` thinning), samples real rows from `triage_dataset.csv`, runs ML `predict()`, samples log-normal treatment durations, and simulates an event heap (`arrival` / `finish`) under `FCFS`, `Priority Queue`, `GA re-optimization`, and `Priority Queue (oracle)`. Includes a critical-first safety guard and dynamic `_replan()` whenever patients arrive. |
 | `simulation/run.py` | **Multi-day simulation runner & plotting.** Replays the exact same patients across 6 simulated 24-hour days (`DAY_SEEDS`) for every policy, saves `simulation_comparison.csv` and event logs, and draws arrival histograms, queue-size curves, wait-time bars, and doctor utilization charts. |
 
-### `app/` — Interactive Streamlit Web Application
-| File | Purpose & What It Contains |
-| :--- | :--- |
-| `app/Home.py` | **Dashboard entry point (`streamlit run app/Home.py`).** Shows 6 live ED metrics, overdue `Critical`/`High` alert banners, the sorted waiting queue, doctor/room availability tables, the interactive 3-floor hospital map with the latest A\* route, and a queue-composition bar chart. |
-| `app/ui_common.py` | **Shared UI infrastructure.** Manages Streamlit session state (`init_state()` preloads 8 demo patients, 6 doctors, 5 rooms, and the 39-node graph), auto-trains `triage_model.pkl` on first run if absent, maintains the demo fast-forward `clock_widget()`, frees completed doctors/rooms via `release_finished()`, and renders the interactive 3-floor `plotly_map()`. |
-| `app/pages/1_Patient_Registration.py` | **Page 1 – Intake & Triage.** Lets users register a patient (or pick a quick-fill demo like *Septic shock*), predicts priority + class probabilities + safety override alert + counterfactual *"Why?"* bar chart + Decision Tree `IF-THEN` rules, and adds & routes the patient via A\*. |
-| `app/pages/2_Live_Queue.py` | **Page 2 – Queue & Assignment.** Displays the `heapq` waiting room, runs live **GA scheduling** vs. FCFS/PQ with configurable population & generations, plots the Gantt timeline & convergence curve, and starts due treatments. |
-| `app/pages/3_Hospital_Routing.py` | **Page 3 – Search Visualizer.** Interactive routing lab where users pick start node, target department, and department occupancy (e.g., set `Neurology` full to force rerouting to `Stroke Unit`), comparing BFS, UCS, A\*, and Greedy paths & explored nodes. |
-| `app/pages/4_Scheduling_Optimizer.py` | **Page 4 – Optimizer Lab.** Runs FCFS, Priority Queue, HC, SA, and GA side-by-side on customizable crowded-shift scenarios, showing convergence curves, wait-by-priority bars, and per-doctor Gantt timelines. |
-| `app/pages/5_ED_Simulation.py` | **Page 5 – 24h ED Simulator.** Interactive discrete-event simulation with sliders for hours, arrival load, doctors, resus rooms, and general ER rooms ("what-if" analysis), plus a time-slider to replay any minute of the simulated day. |
-| `app/pages/6_Results_and_Statistics.py` | **Page 6 – Experiment Gallery.** Displays all pre-computed benchmark CSV tables and PNG figures generated by `run_all.py` across 4 tabs (Learning, Searching, Optimization, Simulation). |
-
 ### `tests/`, `results/`, and `docs/`
 | File / Folder | Purpose & What It Contains |
 | :--- | :--- |
-| `tests/test_meditriage.py` | **Unified automated test suite** verifying dataset reproducibility, ML critical recall (`>= 0.85`), counterfactual explainability, search graph connectivity, A\* optimality vs. NetworkX Dijkstra, heuristic admissibility & consistency, full-department rerouting, GA/SA/HC hard-constraint feasibility & monotonicity, Poisson arrival rate accuracy, simulation consistency, and headless Streamlit `AppTest` checks for every UI page. |
+| `tests/test_meditriage.py` | **Unified automated test suite** verifying dataset reproducibility, ML critical recall (`>= 0.85`), counterfactual explainability, search graph connectivity, A\* optimality vs. NetworkX Dijkstra, heuristic admissibility & consistency, full-department rerouting, GA/SA/HC hard-constraint feasibility & monotonicity, Poisson arrival rate accuracy, simulation consistency, and console CLI flows. |
 | `results/RESULTS_SUMMARY.md` | Auto-generated summary of all headline tables (`results/tables/*.csv`, `rf_classification_report.txt`, `learning_summary.json`) and plots (`results/figures/*.png`). |
 | `docs/01_presentation_outline.md` | 17-slide presentation plan + speaker timings + live demo script. |
 | `docs/02_results_and_conclusion.md` | Full scientific interpretation of every table and chart. |
@@ -230,7 +199,6 @@ meditriage-py/
 | `docs/04_team_task_split.md` | Role and file ownership breakdown across 8 team members for individual evaluation Q&A. |
 | `docs/05_examiner_QA.md` | 47 anticipated examiner questions with concise answers covering every module. |
 | `docs/06_explanation_egyptian_arabic.md` | Complete explanation of the entire system in Egyptian Arabic for team preparation. |
-| `docs/screenshots/*.png` | High-resolution screenshots of every Streamlit page (useful as presentation backup). |
 
 ---
 
@@ -293,19 +261,19 @@ pip install -r requirements.txt
 ### Run Commands
 | Task | Command | Notes |
 | :--- | :--- | :--- |
-| **Launch Interactive Web App** | `streamlit run app/Home.py` | Opens at `http://localhost:8501` |
-| **Run All Unit & UI Tests** | `python -m pytest -v` | Runs `tests/test_meditriage.py` |
+| **Launch Interactive Console CLI** | `python cli.py` | Terminal-only menu (no GUI) |
+| **Run All Unit & CLI Tests** | `python -m pytest -v` | Runs `tests/test_meditriage.py` |
 | **Reproduce All Experiments & Charts** | `python run_all.py` | Regenerates dataset, models, CSVs & PNGs (~3–4 min) |
 | **Run Individual Modules** | `python -m data.generate_dataset`<br>`python -m learning.train`<br>`python -m search.compare`<br>`python -m optimization.compare`<br>`python -m simulation.run` | Run any stage independently |
 
 ---
 
-## 🎬 2-Minute Live Demo Walkthrough
+## 🎬 2-Minute Console Demo Walkthrough
 
-1. **Dashboard (`Home.py`):** Show the 8 pre-loaded waiting patients, priority alerts, doctor/room tables, and live 3-floor map.
-2. **Patient Registration (`1_Patient_Registration.py`):** Select **Septic shock** from *Quick-fill example*, click **Predict priority** to display the red **Critical** badge, safety override warning, and counterfactual *"Why?"* bars, then click **Add to the live queue and route the patient (A\*)** to show the A\* path on the map.
-3. **Hospital Routing (`3_Hospital_Routing.py`):** Select target **Neurology / Stroke unit**, set `Neurology` occupancy to `2/2`, and show how A\* automatically reroutes to `Stroke Unit` while expanding ~45% fewer nodes than UCS.
-4. **Live Queue (`2_Live_Queue.py`):** Click **Optimize assignments (GA)** to compare GA against FCFS/PQ and display the per-doctor Gantt timeline, then click **Start treatments due now** (or fast-forward using the sidebar `+10 min` / `+30 min` clock).
-5. **ED Simulation (`5_ED_Simulation.py`):** Run a 12-hour simulation comparing policies, then increase **Resus rooms** from `2` to `3` to demonstrate the capacity improvement.
+1. **Launch CLI (`python cli.py`):** Open the terminal menu.
+2. **Option 1 – Patient Triage & XAI:** Select preset **3 (Septic shock)** to print the **Critical** prediction, tuned safety override status, vital-sign red flags, *"What-if-normal"* counterfactual impacts, Decision Tree `IF-THEN` rules, and the A\* path from `Triage Desk`.
+3. **Option 2 – Hospital Routing:** Select **Neurology** and mark `Neurology` full to show A\* automatically rerouting to `Stroke Unit` while expanding ~45% fewer nodes than UCS.
+4. **Option 3 – Scheduling Optimizer:** Compare FCFS, Priority Queue, Hill Climbing, Simulated Annealing, and Genetic Algorithm on a crowded ED snapshot.
+5. **Option 4 – ED Simulation:** Run a 24-hour Poisson day with `2` resus rooms vs. `3` resus rooms to demonstrate the what-if capacity improvement.
 
 > ⚠️ **Educational Notice:** MediTriage is an academic AI course project (CSC 2105) and not a certified medical device. Triage logic is simplified from ESI / Manchester triage guidelines.
