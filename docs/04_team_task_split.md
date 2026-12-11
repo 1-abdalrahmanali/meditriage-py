@@ -5,14 +5,14 @@ Each member **owns** one part: they must be able to run it, explain it, and answ
 
 | # | Role | Owns (files) | Responsibilities | Presents slide(s) | Must master (Q&A) |
 |---|---|---|---|---|---|
-| 1 | **Team lead & architect** | `README.md`, `run_all.py`, `common/` | Overall design, integration, reproducibility, final rehearsal, timekeeping | 1 Title, 2 Problem, 3 Architecture | Q1–Q4 (general) |
+| 1 | **Team lead & architect** | `README.md`, `run_all.py`, `config.py` | Overall design, integration, reproducibility, final rehearsal, timekeeping | 1 Title, 2 Problem, 3 Architecture | Q1–Q4 (general) |
 | 2 | **Data engineer** | `data/generate_dataset.py`, `data/DATASET.md` | Dataset generation, noise/missing values, class balance, data dictionary | 4 Data | Q5–Q9 |
 | 3 | **ML engineer – models** | `learning/train.py` | Training DT/RF/LR/KNN, CV, grid search, metrics, confusion matrices | 5 Learning results | Q10–Q16 |
 | 4 | **ML engineer – safety & explainability** | `learning/predict.py`, Registration page | Critical threshold, explanation, decision-tree rules, red flags | 6 Safety & explainability | Q14, Q17–Q19 |
-| 5 | **Search engineer** | `search/` | Hospital graph, BFS/UCS/A*/Greedy, heuristic proof, comparison, map visualization | 7 Searching | Q20–Q27 |
+| 5 | **Search engineer** | `search/` | Hospital graph, BFS/UCS/A*/Greedy, heuristic proof, comparison | 7 Searching | Q20–Q27 |
 | 6 | **Optimization engineer** | `optimization/` | Problem model, decoder, GA/SA/HC, baselines, convergence & Gantt charts | 8–9 Optimization | Q28–Q37 |
 | 7 | **Simulation engineer** | `simulation/` | Poisson arrivals, discrete-event simulation, re-planning, what-if analysis | 10 Simulation | Q38–Q43 |
-| 8 | **UI / QA engineer** | `app/`, `tests/` | Streamlit dashboard, live demo, unit tests, screenshots, demo script | 11 Live demo, 12 Testing | Q44–Q47 |
+| 8 | **UI / QA engineer** | `app/`, `tests/test_meditriage.py` | Streamlit dashboard, live demo, unit & UI tests, screenshots, demo script | 11 Live demo, 12 Testing | Q44–Q47 |
 
 Slides 13 (Challenges) and 14 (Conclusion & future work) are shared. Each member presents the challenge from their own part.
 

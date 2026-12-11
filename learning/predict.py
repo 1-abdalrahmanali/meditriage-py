@@ -8,7 +8,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from common.config import FEATURES, MODEL_PATH, PRIORITIES
+from config import FEATURES, MODEL_PATH, PRIORITIES
 
 # "Normal" reference values used for the counterfactual explanation.
 NORMAL_REFERENCE = {

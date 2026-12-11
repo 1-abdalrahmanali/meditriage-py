@@ -1,5 +1,4 @@
-"""Shared helpers for every Streamlit page: import path, session state,
-clock, demo data, styling."""
+"""Shared helpers for every Streamlit page: state, clock, demo data, map plotting."""
 from __future__ import annotations
 
 import sys
@@ -12,10 +11,10 @@ if str(ROOT) not in sys.path:
 
 import numpy as np
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
 
-from common.clinical import red_flags, required_specialty
-from common.config import (
+from config import (
     DATASET_PATH,
     FIG_DIR,
     MODEL_PATH,
@@ -23,14 +22,27 @@ from common.config import (
     PRIORITY_COLORS,
     PRIORITY_INDEX,
     TABLE_DIR,
+    red_flags,
+    required_specialty,
 )
 from optimization.problem import DEFAULT_DOCTORS, DEFAULT_ROOMS, sample_service_time
 from search.algorithms import route_patient
-from search.hospital_graph import build_hospital_graph, department_for
-
-from app.i18n import language_selector, prio, spec, status, t
+from search.hospital_graph import (
+    FLOOR_NAMES,
+    build_hospital_graph,
+    department_for,
+    is_available,
+)
 
 PRIORITY_EMOJI = {"Low": "🟢", "Medium": "🟡", "High": "🟠", "Critical": "🔴"}
+
+FLOOR_OFFSET = 70.0
+KIND_COLORS = {
+    "entrance": "#555555", "triage": "#555555", "corridor": "#BBBBBB", "elevator": "#7B61FF",
+    "er_room": "#2E9D5B", "resus": "#C8233C", "trauma_bay": "#E8743B", "radiology": "#3B6FB6",
+    "lab": "#3B6FB6", "cardiology": "#D04E8A", "neurology": "#8E5BD0", "or": "#A0522D",
+    "icu": "#C8233C", "ward": "#6C8EAD",
+}
 
 CSS = """
 <style>
@@ -45,10 +57,9 @@ div[data-testid="stMetricValue"] {font-size: 1.7rem;}
 
 
 def page_setup(title: str, icon: str = "🏥"):
-    """Common page configuration + model check."""
+    """Common page configuration, styling, model check, and session initialization."""
     st.set_page_config(page_title=f"MediTriage - {title}", page_icon=icon, layout="wide")
     st.markdown(CSS, unsafe_allow_html=True)
-    language_selector()
     ensure_model()
     init_state()
 
@@ -57,7 +68,7 @@ def ensure_model():
     """Train the model on first launch if it is missing (takes ~40 s)."""
     if MODEL_PATH.exists():
         return
-    with st.spinner(t("First launch: generating the dataset and training the model (~1 min)...")):
+    with st.spinner("First launch: generating the dataset and training the model (~1 min)..."):
         if not DATASET_PATH.exists():
             from data.generate_dataset import main as gen
             gen()
@@ -67,7 +78,7 @@ def ensure_model():
 
 def badge(priority: str) -> str:
     return (f'<span class="prio-badge" style="background:{PRIORITY_COLORS[priority]}">'
-            f'{PRIORITY_EMOJI[priority]} {prio(priority)}</span>')
+            f'{PRIORITY_EMOJI[priority]} {priority}</span>')
 
 
 # --------------------------------------------------------------------------
@@ -173,11 +184,11 @@ def release_finished():
 def queue_frame(patients: list[dict]) -> pd.DataFrame:
     rows = []
     for k, p in enumerate(patients, 1):
-        rows.append({"#": k, t("ID"): p["id"], t("Name"): p["name"], t("Age"): p["age"],
-                     t("Priority"): f"{PRIORITY_EMOJI[p['priority']]} {prio(p['priority'])}",
-                     t("Confidence"): f"{p['confidence']:.0%}", t("Specialty"): spec(p["specialty"]),
-                     t("Waiting (min)"): round(minutes_since(p["arrival"]), 1),
-                     t("Red flags"): len(p["red_flags"]), t("Status"): status(p["status"])})
+        rows.append({"#": k, "ID": p["id"], "Name": p["name"], "Age": p["age"],
+                     "Priority": f"{PRIORITY_EMOJI[p['priority']]} {p['priority']}",
+                     "Confidence": f"{p['confidence']:.0%}", "Specialty": p["specialty"],
+                     "Waiting (min)": round(minutes_since(p["arrival"]), 1),
+                     "Red flags": len(p["red_flags"]), "Status": p["status"]})
     return pd.DataFrame(rows)
 
 
@@ -186,18 +197,57 @@ def clock_widget():
     with st.sidebar:
         st.markdown(f"### 🕒 {now():%H:%M}")
         c1, c2 = st.columns(2)
-        if c1.button(t("+10 min"), width="stretch"):
+        if c1.button("+10 min", width="stretch"):
             st.session_state.clock_offset += 10
             st.rerun()
-        if c2.button(t("+30 min"), width="stretch"):
+        if c2.button("+30 min", width="stretch"):
             st.session_state.clock_offset += 30
             st.rerun()
-        st.caption(t("Fast-forward the ED clock during a demo."))
+        st.caption("Fast-forward the ED clock during a demo.")
         waiting = waiting_patients()
         crit = sum(p["priority"] == "Critical" for p in waiting)
-        st.metric(t("Waiting"), len(waiting), help=t("Patients in the waiting room"))
+        st.metric("Waiting", len(waiting), help="Patients in the waiting room")
         if crit:
-            st.error(t("🔴 {n} critical patient(s) waiting!", n=crit))
+            st.error(f"🔴 {crit} critical patient(s) waiting!")
+
+
+def plotly_map(G, result=None, height: int = 620) -> go.Figure:
+    """Interactive 3-floor hospital map for the Streamlit dashboard."""
+    P = {n: (d["x"], d["y"] + d["floor"] * FLOOR_OFFSET) for n, d in G.nodes(data=True)}
+    fig = go.Figure()
+    for f, name in FLOOR_NAMES.items():
+        fig.add_shape(type="rect", x0=-8, x1=120, y0=f * FLOOR_OFFSET - 4,
+                      y1=f * FLOOR_OFFSET + 54, fillcolor="#F4F6FA", line_width=0, layer="below")
+        fig.add_annotation(x=-6, y=f * FLOOR_OFFSET + 51, text=name, showarrow=False,
+                           xanchor="left", font=dict(size=11, color="#666"))
+    ex, ey = [], []
+    for u, v in G.edges():
+        ex += [P[u][0], P[v][0], None]
+        ey += [P[u][1], P[v][1], None]
+    fig.add_trace(go.Scatter(x=ex, y=ey, mode="lines", line=dict(color="#C9CED6", width=1),
+                             hoverinfo="skip", showlegend=False))
+    explored = set(result.expanded_order) if result else set()
+    xs, ys, colors, texts, labels, sizes = [], [], [], [], [], []
+    for n, d in G.nodes(data=True):
+        xs.append(P[n][0])
+        ys.append(P[n][1])
+        colors.append("#F2A541" if n in explored else KIND_COLORS.get(d["kind"], "#999"))
+        cap = f"<br>Occupied {d['occupied']}/{d['capacity']}" if d["capacity"] else ""
+        texts.append(f"<b>{n}</b><br>{d['kind']}{cap}")
+        labels.append("" if d["kind"] == "corridor" else n)
+        sizes.append(14 if d["capacity"] else 8)
+    fig.add_trace(go.Scatter(x=xs, y=ys, mode="markers+text", text=labels, textposition="top center",
+                             textfont=dict(size=9), hovertext=texts, hoverinfo="text",
+                             marker=dict(color=colors, size=sizes, line=dict(color="white", width=1)),
+                             showlegend=False))
+    if result and result.found:
+        px_, py_ = zip(*[P[n] for n in result.path])
+        fig.add_trace(go.Scatter(x=px_, y=py_, mode="lines+markers", name="Route",
+                                 line=dict(color="#C8233C", width=4), marker=dict(size=7)))
+    fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10),
+                      xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor="x"),
+                      plot_bgcolor="white", legend=dict(orientation="h"))
+    return fig
 
 
 @st.cache_data

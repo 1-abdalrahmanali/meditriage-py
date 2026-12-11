@@ -32,14 +32,14 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from common.clinical import required_specialty
-from common.config import (
+from config import (
     CRITICAL_WAIT_THRESHOLD,
     DATASET_PATH,
     MAX_WAIT,
     PRIORITIES,
     PRIORITY_INDEX,
     SEED,
+    required_specialty,
 )
 from optimization.algorithms import genetic_algorithm
 from optimization.problem import (

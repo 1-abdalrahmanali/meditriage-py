@@ -15,7 +15,7 @@ warnings.filterwarnings("ignore")
 
 import pandas as pd
 
-from common.config import RESULTS_DIR, TABLE_DIR
+from config import RESULTS_DIR, TABLE_DIR
 
 
 def step(title, fn):

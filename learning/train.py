@@ -49,7 +49,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, plot_tree
 
-from common.config import (
+from config import (
     DATASET_PATH,
     FEATURES,
     FIG_DIR,

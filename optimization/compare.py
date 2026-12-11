@@ -16,9 +16,14 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from common.config import FIG_DIR, PRIORITIES, PRIORITY_COLORS, SEED, TABLE_DIR
-from optimization.algorithms import genetic_algorithm, hill_climbing, simulated_annealing
-from optimization.baselines import fcfs, priority_queue
+from config import FIG_DIR, PRIORITIES, PRIORITY_COLORS, SEED, TABLE_DIR
+from optimization.algorithms import (
+    fcfs,
+    genetic_algorithm,
+    hill_climbing,
+    priority_queue,
+    simulated_annealing,
+)
 
 SCENARIO_SEEDS = [SEED + k for k in range(6)]
 BUDGET = 20000  # fitness evaluations for every meta-heuristic (fair comparison)

@@ -34,7 +34,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from common.config import DATASET_PATH, PRIORITIES, SEED, SYMPTOMS
+from config import DATASET_PATH, PRIORITIES, SEED, SYMPTOMS
 
 ARCHETYPES = {
     #   name          prob   beta(a, b)  for acuity

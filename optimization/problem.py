@@ -25,13 +25,15 @@ from dataclasses import dataclass, field
 import numpy as np
 import pandas as pd
 
-from common.config import (
+from config import (
     CRITICAL_WAIT_THRESHOLD,
+    DATASET_PATH,
     MAX_WAIT,
     PRIORITIES,
     PRIORITY_INDEX,
     PRIORITY_WEIGHTS,
     SEED,
+    required_specialty,
 )
 
 CRITICAL_PENALTY = 1000.0
@@ -222,9 +224,6 @@ def make_scenario(n_waiting: int = 18, n_incoming: int = 12, seed: int = SEED) -
     * backlog arrival times depend on priority (see ``BACKLOG_AGE``)
     * doctors / rooms become free at random times in the next 15 min
     """
-    from common.clinical import required_specialty
-    from common.config import DATASET_PATH
-
     rng = np.random.default_rng(seed)
     df = pd.read_csv(DATASET_PATH)
     # Over-sample urgent cases a little: a crowded evening shift.

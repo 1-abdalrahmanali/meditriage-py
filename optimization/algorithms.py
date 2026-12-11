@@ -10,14 +10,37 @@ budget, so the comparison is fair.
 """
 from __future__ import annotations
 
+import heapq
 import math
 import time
 from dataclasses import dataclass, field
 
 import numpy as np
 
-from optimization.baselines import greedy_genes, priority_queue
 from optimization.problem import Schedule, SchedulingProblem
+
+
+# --------------------------------------------------------------------------
+# Baselines (FCFS & heapq Priority Queue)
+# --------------------------------------------------------------------------
+def fcfs(problem: SchedulingProblem) -> Schedule:
+    """First-Come-First-Served baseline (order by arrival time)."""
+    order = sorted(range(problem.n), key=lambda i: problem.arrival[i])
+    return problem.decode(order)
+
+
+def priority_queue(problem: SchedulingProblem) -> Schedule:
+    """Classic triage queue built with heapq: key = (-priority, arrival time)."""
+    heap = [(-int(problem.prio[i]), float(problem.arrival[i]), i) for i in range(problem.n)]
+    heapq.heapify(heap)
+    order = [heapq.heappop(heap)[2] for _ in range(len(heap))]
+    return problem.decode(order)
+
+
+def greedy_genes(problem: SchedulingProblem, sch: Schedule):
+    """Turn a baseline schedule into (order, doctor genes) to seed the GA."""
+    order = sorted(range(problem.n), key=lambda i: (sch.start[i], -problem.prio[i]))
+    return order, sch.doctor.copy()
 
 
 @dataclass

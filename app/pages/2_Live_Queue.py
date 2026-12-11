@@ -18,26 +18,24 @@ from app.ui_common import (
     sorted_queue,
     waiting_patients,
 )
-from app.i18n import cols, prio, spec, t
-from common.config import PRIORITY_COLORS
-from optimization.algorithms import genetic_algorithm
-from optimization.baselines import fcfs, priority_queue
+from config import PRIORITY_COLORS
+from optimization.algorithms import fcfs, genetic_algorithm, priority_queue
 from optimization.problem import Doctor, Patient, Room, SchedulingProblem
 
 page_setup("Live Queue", "📋")
 clock_widget()
 ss = st.session_state
 
-st.title(t("📋 Live queue & optimized assignment"))
-st.caption(t("The heapq priority queue shows who is most urgent. The Genetic Algorithm plans the "
-             "whole waiting room at once: which doctor and which room, in which order."))
+st.title("📋 Live queue & optimized assignment")
+st.caption("The heapq priority queue shows who is most urgent. The Genetic Algorithm plans the "
+           "whole waiting room at once: which doctor and which room, in which order.")
 
 q = sorted_queue()
-st.subheader(t("Waiting room – {n} patient(s)", n=len(q)))
+st.subheader(f"Waiting room – {len(q)} patient(s)")
 if q:
     st.dataframe(queue_frame(q), hide_index=True, width="stretch")
 else:
-    st.info(t("No one is waiting."))
+    st.info("No one is waiting.")
 
 
 def build_problem():
@@ -54,11 +52,11 @@ def build_problem():
 
 
 c1, c2, c3 = st.columns([1, 1, 1.4])
-pop = c3.slider(t("GA population"), 20, 120, 60, 10)
-gens = c3.slider(t("GA generations"), 20, 300, 120, 20)
-if c1.button(t("🧬 Optimize assignments (GA)"), type="primary", width="stretch", disabled=len(q) < 1):
+pop = c3.slider("GA population", 20, 120, 60, 10)
+gens = c3.slider("GA generations", 20, 300, 120, 20)
+if c1.button("🧬 Optimize assignments (GA)", type="primary", width="stretch", disabled=len(q) < 1):
     wp, P = build_problem()
-    with st.spinner(t("Running GA vs baselines...")):
+    with st.spinner("Running GA vs baselines..."):
         res = genetic_algorithm(P, pop_size=pop, generations=gens, seed_heuristic=True)
         comp = []
         for name, sch in [("FCFS", fcfs(P)), ("Priority Queue", priority_queue(P)),
@@ -74,7 +72,7 @@ if c1.button(t("🧬 Optimize assignments (GA)"), type="primary", width="stretch
     ss.plan_comp = pd.DataFrame(comp)
     ss.plan_hist = res.history
 
-if c2.button(t("▶️ Start treatments due now"), width="stretch", disabled=ss.get("plan") is None):
+if c2.button("▶️ Start treatments due now", width="stretch", disabled=ss.get("plan") is None):
     started = 0
     by_id = {p["id"]: p for p in ss.queue}
     for _, row in ss.plan.sort_values("start").iterrows():
@@ -89,21 +87,18 @@ if c2.button(t("▶️ Start treatments due now"), width="stretch", disabled=ss.
             room.update(busy_until=end, patient=p["id"])
             started += 1
     if started:
-        st.success(t("{n} treatment(s) started.", n=started))
+        st.success(f"{started} treatment(s) started.")
     else:
-        st.info(t("Nobody is due right now – use the sidebar clock to fast-forward, then re-optimize."))
+        st.info("Nobody is due right now – use the sidebar clock to fast-forward, then re-optimize.")
     ss.plan = None
 
 if ss.get("plan") is not None:
-    st.subheader(t("Optimized plan"))
-    st.dataframe(cols(ss.plan_comp.assign(Method=[t(m) for m in ss.plan_comp["Method"]])),
-                 hide_index=True, width="stretch")
+    st.subheader("Optimized plan")
+    st.dataframe(ss.plan_comp, hide_index=True, width="stretch")
     plan = ss.plan
     show = plan[["patient", "priority", "specialty", "doctor", "room", "planned_start_min", "wait"]].copy()
     show["wait"] = show["wait"].round(1)
-    show["priority"] = [prio(x) for x in show["priority"]]
-    show["specialty"] = [spec(x) for x in show["specialty"]]
-    st.dataframe(cols(show.rename(columns={"wait": "expected total wait (min)"})), hide_index=True,
+    st.dataframe(show.rename(columns={"wait": "expected total wait (min)"}), hide_index=True,
                  width="stretch")
     g = plan.copy()
     base = pd.Timestamp(now())
@@ -112,20 +107,19 @@ if ss.get("plan") is not None:
     fig = px.timeline(g, x_start="Start", x_end="End", y="doctor", color="priority",
                       color_discrete_map=PRIORITY_COLORS, hover_data=["patient", "room"], height=360)
     fig.update_yaxes(autorange="reversed", title="")
-    fig.update_layout(margin=dict(l=10, r=10, t=30, b=10), title=t("Planned schedule (Gantt)"))
+    fig.update_layout(margin=dict(l=10, r=10, t=30, b=10), title="Planned schedule (Gantt)")
     st.plotly_chart(fig, width="stretch")
     conv = px.line(pd.DataFrame({"generation": range(len(ss.plan_hist)), "best objective": ss.plan_hist}),
-                   x="generation", y="best objective", height=230, title=t("GA convergence"),
-                   labels={"generation": t("generation"), "best objective": t("best objective")})
+                   x="generation", y="best objective", height=230, title="GA convergence")
     conv.update_layout(margin=dict(l=10, r=10, t=40, b=10))
     st.plotly_chart(conv, width="stretch")
 
-st.subheader(t("In treatment"))
+st.subheader("In treatment")
 treat = [p for p in ss.queue if p["status"] == "In treatment"]
 if treat:
-    st.dataframe(cols(pd.DataFrame([{
-        "ID": p["id"], "Name": p["name"], "Priority": prio(p["priority"]), "Doctor": p["doctor"],
+    st.dataframe(pd.DataFrame([{
+        "ID": p["id"], "Name": p["name"], "Priority": p["priority"], "Doctor": p["doctor"],
         "Room": p["room"], "Ends at": f"{p['start'] + timedelta(minutes=p['service_min']):%H:%M}"}
-        for p in treat])), hide_index=True, width="stretch")
+        for p in treat]), hide_index=True, width="stretch")
 else:
-    st.caption(t("No patient in treatment."))
+    st.caption("No patient in treatment.")

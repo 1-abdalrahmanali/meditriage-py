@@ -11,7 +11,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from common.config import FIG_DIR, PRIORITIES, PRIORITY_COLORS, SEED, TABLE_DIR
+from config import FIG_DIR, PRIORITIES, PRIORITY_COLORS, SEED, TABLE_DIR
 from simulation.ed_simulation import POLICIES, EDSimulation, arrival_rate
 
 DAY_SEEDS = [SEED + k for k in range(6)]

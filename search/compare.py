@@ -14,13 +14,69 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import networkx as nx
 import numpy as np
 import pandas as pd
 
-from common.config import FIG_DIR, SEED, TABLE_DIR
+from config import FIG_DIR, SEED, TABLE_DIR
 from search.algorithms import ALGORITHMS
-from search.hospital_graph import DEPARTMENT_KINDS, build_hospital_graph, goal_nodes
-from search.visualize import draw_search
+from search.hospital_graph import (
+    DEPARTMENT_KINDS,
+    FLOOR_NAMES,
+    build_hospital_graph,
+    goal_nodes,
+    is_available,
+)
+
+FLOOR_OFFSET = 70.0
+KIND_COLORS = {
+    "entrance": "#555555", "triage": "#555555", "corridor": "#BBBBBB", "elevator": "#7B61FF",
+    "er_room": "#2E9D5B", "resus": "#C8233C", "trauma_bay": "#E8743B", "radiology": "#3B6FB6",
+    "lab": "#3B6FB6", "cardiology": "#D04E8A", "neurology": "#8E5BD0", "or": "#A0522D",
+    "icu": "#C8233C", "ward": "#6C8EAD",
+}
+
+
+def pos(G: nx.Graph) -> dict[str, tuple[float, float]]:
+    """Plot position of every node (floors stacked vertically)."""
+    return {n: (d["x"], d["y"] + d["floor"] * FLOOR_OFFSET) for n, d in G.nodes(data=True)}
+
+
+def draw_search(G, result, ax=None, title=None):
+    """Matplotlib figure: explored nodes (orange) + final path (red)."""
+    P = pos(G)
+    own = ax is None
+    if own:
+        fig, ax = plt.subplots(figsize=(10, 8))
+    for f, name in FLOOR_NAMES.items():
+        ax.add_patch(plt.Rectangle((-8, f * FLOOR_OFFSET - 4), 128, 58, fill=True,
+                                   color="#F4F6FA", zorder=0))
+        ax.text(-6, f * FLOOR_OFFSET + 50, name, fontsize=8, color="#666")
+    for u, v, d in G.edges(data=True):
+        style = ":" if d["kind"] == "elevator" else "-"
+        ax.plot(*zip(P[u], P[v]), style, color="#C9CED6", lw=1, zorder=1)
+    explored = set(result.expanded_order) if result else set()
+    for n, d in G.nodes(data=True):
+        c = "#F2A541" if n in explored else KIND_COLORS.get(d["kind"], "#999")
+        size = 70 if d["capacity"] else 25
+        edge = "black" if (d["capacity"] and not is_available(G, n)) else "white"
+        ax.scatter(*P[n], s=size, color=c, edgecolors=edge, linewidths=1.2, zorder=3)
+        if d["kind"] not in ("corridor",):
+            ax.text(P[n][0], P[n][1] + 2.2, n, fontsize=5.5, ha="center", zorder=4)
+    if result and result.found:
+        xs, ys = zip(*[P[n] for n in result.path])
+        ax.plot(xs, ys, color="#C8233C", lw=2.6, zorder=2)
+        ax.scatter(*P[result.path[0]], s=120, marker="s", color="#222", zorder=5)
+        ax.scatter(*P[result.path[-1]], s=160, marker="*", color="#C8233C", zorder=5)
+    if title is None and result:
+        title = f"{result.algorithm}: cost={result.cost:.1f}  expanded={result.nodes_expanded}"
+    ax.set_title(title, fontsize=10)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    if own:
+        fig.tight_layout()
+        return fig
+    return ax
 
 N_QUERIES = 400
 REPEATS_FOR_TIMING = 20
