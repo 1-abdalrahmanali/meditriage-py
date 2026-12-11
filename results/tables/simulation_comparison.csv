@@ -1,0 +1,5 @@
+policy,patients,mean_wait,mean_wait_Low,mean_wait_Medium,mean_wait_High,mean_wait_Critical,critical_within_5min_pct,high_within_10min_pct,p90_wait_Critical,doctor_utilization_pct,replans,ga_time_s
+FCFS,277.33,39.87,40.16,43.44,43.09,5.29,74.01,37.15,16.79,59.86,0.0,0.0
+Priority Queue,277.33,58.9,142.24,48.82,11.37,4.45,79.15,68.19,13.33,59.98,0.0,0.0
+GA re-optimization,277.33,48.66,93.81,53.82,13.43,4.6,74.27,67.07,15.19,60.01,194.67,18.81
+Priority Queue (oracle),277.33,68.66,176.93,51.82,10.35,3.89,79.69,65.59,12.32,59.55,0.0,0.0

@@ -1,0 +1,7 @@
+policy,resus,general,mean_wait,mean_wait_Critical,critical_within_5min_pct,high_within_10min_pct,mean_wait_Low
+GA re-optimization,2,3,48.66,4.6,74.27,67.07,93.81
+GA re-optimization,2,4,17.09,4.94,72.66,75.38,31.08
+GA re-optimization,3,3,18.79,2.65,85.02,75.86,33.98
+Priority Queue,2,3,58.9,4.45,79.15,68.19,142.24
+Priority Queue,2,4,19.7,4.44,77.5,76.93,41.34
+Priority Queue,3,3,21.31,2.4,84.36,75.84,45.5

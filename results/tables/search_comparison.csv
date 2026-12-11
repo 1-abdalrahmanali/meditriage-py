@@ -1,0 +1,5 @@
+algorithm,queries,mean_path_cost,mean_hops,mean_nodes_expanded,mean_max_frontier,mean_time_ms,optimal_rate_pct,mean_extra_cost_pct
+BFS,359,103.188,5.047,20.836,8.513,0.013,65.738,3.224
+UCS,359,100.31,5.201,20.187,7.485,0.02,100.0,0.0
+A*,359,100.31,5.201,11.109,6.964,0.037,100.0,0.0
+Greedy,359,110.972,5.454,8.039,8.181,0.032,70.752,8.134

@@ -1,0 +1,445 @@
+{
+  "start": "Trauma Bay 2",
+  "goal": "ER Room 2",
+  "labels": {
+    "Trauma Bay 2": "T2",
+    "Trauma Bay 1": "T1",
+    "Resus Room": "RR",
+    "Ambulance Bay": "AB",
+    "Triage Desk": "TD",
+    "ER Hall": "EH",
+    "ER Room 1": "R1",
+    "ER Room 2": "R2",
+    "ER Room 3": "R3",
+    "G Corridor A": "CA",
+    "G Corridor B": "CB",
+    "Elevator A (G)": "EL"
+  },
+  "nodes": [
+    {
+      "name": "G Corridor A",
+      "label": "CA",
+      "floor": 0,
+      "x": 45.0,
+      "y": 30.0,
+      "h": 19
+    },
+    {
+      "name": "Ambulance Bay",
+      "label": "AB",
+      "floor": 0,
+      "x": 0.0,
+      "y": 8.0,
+      "h": 48
+    },
+    {
+      "name": "ER Hall",
+      "label": "EH",
+      "floor": 0,
+      "x": 25.0,
+      "y": 30.0,
+      "h": 15
+    },
+    {
+      "name": "ER Room 3",
+      "label": "R3",
+      "floor": 0,
+      "x": 42.0,
+      "y": 44.0,
+      "h": 10
+    },
+    {
+      "name": "Trauma Bay 1",
+      "label": "T1",
+      "floor": 0,
+      "x": 26.0,
+      "y": 12.0,
+      "h": 32
+    },
+    {
+      "name": "ER Room 1",
+      "label": "R1",
+      "floor": 0,
+      "x": 22.0,
+      "y": 44.0,
+      "h": 10
+    },
+    {
+      "name": "G Corridor B",
+      "label": "CB",
+      "floor": 0,
+      "x": 65.0,
+      "y": 30.0,
+      "h": 35
+    },
+    {
+      "name": "Triage Desk",
+      "label": "TD",
+      "floor": 0,
+      "x": 12.0,
+      "y": 30.0,
+      "h": 24
+    },
+    {
+      "name": "Resus Room",
+      "label": "RR",
+      "floor": 0,
+      "x": 14.0,
+      "y": 16.0,
+      "h": 33
+    },
+    {
+      "name": "Elevator A (G)",
+      "label": "EL",
+      "floor": 0,
+      "x": 58.0,
+      "y": 40.0,
+      "h": 26
+    },
+    {
+      "name": "Trauma Bay 2",
+      "label": "T2",
+      "floor": 0,
+      "x": 36.0,
+      "y": 12.0,
+      "h": 32
+    },
+    {
+      "name": "ER Room 2",
+      "label": "R2",
+      "floor": 0,
+      "x": 32.0,
+      "y": 44.0,
+      "h": 0
+    }
+  ],
+  "edges": [
+    {
+      "u": "G Corridor A",
+      "v": "ER Hall",
+      "w": 26,
+      "kind": "corridor"
+    },
+    {
+      "u": "G Corridor A",
+      "v": "ER Room 3",
+      "w": 15,
+      "kind": "corridor"
+    },
+    {
+      "u": "G Corridor A",
+      "v": "Trauma Bay 2",
+      "w": 23,
+      "kind": "corridor"
+    },
+    {
+      "u": "G Corridor A",
+      "v": "Elevator A (G)",
+      "w": 17,
+      "kind": "corridor"
+    },
+    {
+      "u": "G Corridor A",
+      "v": "G Corridor B",
+      "w": 28,
+      "kind": "corridor"
+    },
+    {
+      "u": "Ambulance Bay",
+      "v": "Resus Room",
+      "w": 17,
+      "kind": "corridor"
+    },
+    {
+      "u": "Ambulance Bay",
+      "v": "Triage Desk",
+      "w": 28,
+      "kind": "corridor"
+    },
+    {
+      "u": "ER Hall",
+      "v": "Triage Desk",
+      "w": 16,
+      "kind": "corridor"
+    },
+    {
+      "u": "ER Hall",
+      "v": "ER Room 1",
+      "w": 15,
+      "kind": "corridor"
+    },
+    {
+      "u": "ER Hall",
+      "v": "ER Room 2",
+      "w": 16,
+      "kind": "corridor"
+    },
+    {
+      "u": "ER Hall",
+      "v": "Trauma Bay 1",
+      "w": 19,
+      "kind": "corridor"
+    },
+    {
+      "u": "ER Room 3",
+      "v": "ER Room 2",
+      "w": 10,
+      "kind": "corridor"
+    },
+    {
+      "u": "Trauma Bay 1",
+      "v": "Resus Room",
+      "w": 13,
+      "kind": "corridor"
+    },
+    {
+      "u": "Trauma Bay 1",
+      "v": "Trauma Bay 2",
+      "w": 10,
+      "kind": "corridor"
+    },
+    {
+      "u": "G Corridor B",
+      "v": "Elevator A (G)",
+      "w": 13,
+      "kind": "corridor"
+    },
+    {
+      "u": "Triage Desk",
+      "v": "Resus Room",
+      "w": 15,
+      "kind": "corridor"
+    }
+  ],
+  "results": {
+    "BFS": {
+      "path": [
+        "Trauma Bay 2",
+        "G Corridor A",
+        "ER Hall",
+        "ER Room 2"
+      ],
+      "cost": 65,
+      "hops": 3,
+      "expanded": 10,
+      "order": [
+        "Trauma Bay 2",
+        "G Corridor A",
+        "Trauma Bay 1",
+        "ER Hall",
+        "ER Room 3",
+        "Elevator A (G)",
+        "G Corridor B",
+        "Resus Room",
+        "ER Room 1",
+        "ER Room 2"
+      ]
+    },
+    "UCS": {
+      "path": [
+        "Trauma Bay 2",
+        "Trauma Bay 1",
+        "ER Hall",
+        "ER Room 2"
+      ],
+      "cost": 45,
+      "hops": 3,
+      "expanded": 11,
+      "order": [
+        "Trauma Bay 2",
+        "Trauma Bay 1",
+        "G Corridor A",
+        "Resus Room",
+        "ER Hall",
+        "ER Room 3",
+        "Triage Desk",
+        "Elevator A (G)",
+        "Ambulance Bay",
+        "ER Room 1",
+        "ER Room 2"
+      ]
+    },
+    "A*": {
+      "path": [
+        "Trauma Bay 2",
+        "Trauma Bay 1",
+        "ER Hall",
+        "ER Room 2"
+      ],
+      "cost": 45,
+      "hops": 3,
+      "expanded": 5,
+      "order": [
+        "Trauma Bay 2",
+        "G Corridor A",
+        "Trauma Bay 1",
+        "ER Hall",
+        "ER Room 2"
+      ]
+    },
+    "Greedy": {
+      "path": [
+        "Trauma Bay 2",
+        "G Corridor A",
+        "ER Room 3",
+        "ER Room 2"
+      ],
+      "cost": 48,
+      "hops": 3,
+      "expanded": 4,
+      "order": [
+        "Trauma Bay 2",
+        "G Corridor A",
+        "ER Room 3",
+        "ER Room 2"
+      ]
+    }
+  },
+  "astar_steps": [
+    {
+      "expand": "Trauma Bay 2",
+      "g": 0,
+      "h": 32,
+      "f": 32,
+      "goal": false,
+      "frontier": [
+        [
+          "G Corridor A",
+          42
+        ],
+        [
+          "Trauma Bay 1",
+          42
+        ]
+      ]
+    },
+    {
+      "expand": "G Corridor A",
+      "g": 23,
+      "h": 19,
+      "f": 42,
+      "goal": false,
+      "frontier": [
+        [
+          "Trauma Bay 1",
+          42
+        ],
+        [
+          "ER Room 3",
+          48
+        ],
+        [
+          "ER Hall",
+          64
+        ],
+        [
+          "Elevator A (G)",
+          66
+        ],
+        [
+          "G Corridor B",
+          86
+        ]
+      ]
+    },
+    {
+      "expand": "Trauma Bay 1",
+      "g": 10,
+      "h": 32,
+      "f": 42,
+      "goal": false,
+      "frontier": [
+        [
+          "ER Hall",
+          44
+        ],
+        [
+          "ER Room 3",
+          48
+        ],
+        [
+          "Resus Room",
+          56
+        ],
+        [
+          "Elevator A (G)",
+          66
+        ],
+        [
+          "G Corridor B",
+          86
+        ]
+      ]
+    },
+    {
+      "expand": "ER Hall",
+      "g": 29,
+      "h": 15,
+      "f": 44,
+      "goal": false,
+      "frontier": [
+        [
+          "ER Room 2",
+          45
+        ],
+        [
+          "ER Room 3",
+          48
+        ],
+        [
+          "ER Room 1",
+          54
+        ],
+        [
+          "Resus Room",
+          56
+        ],
+        [
+          "Elevator A (G)",
+          66
+        ],
+        [
+          "Triage Desk",
+          69
+        ],
+        [
+          "G Corridor B",
+          86
+        ]
+      ]
+    },
+    {
+      "expand": "ER Room 2",
+      "g": 45,
+      "h": 0,
+      "f": 45,
+      "goal": true,
+      "frontier": [
+        [
+          "ER Room 3",
+          48
+        ],
+        [
+          "ER Room 1",
+          54
+        ],
+        [
+          "Resus Room",
+          56
+        ],
+        [
+          "Elevator A (G)",
+          66
+        ],
+        [
+          "Triage Desk",
+          69
+        ],
+        [
+          "G Corridor B",
+          86
+        ]
+      ]
+    }
+  ]
+}

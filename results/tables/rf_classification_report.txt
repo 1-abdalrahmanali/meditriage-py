@@ -1,0 +1,26 @@
+Random Forest + critical override - test set
+
+              precision    recall  f1-score   support
+
+         Low      0.792     0.847     0.819       413
+      Medium      0.759     0.776     0.768       604
+        High      0.891     0.710     0.790       496
+    Critical      0.586     0.977     0.733        87
+
+    accuracy                          0.785      1600
+   macro avg      0.757     0.828     0.777      1600
+weighted avg      0.799     0.785     0.786      1600
+
+
+Decision Tree - test set
+
+              precision    recall  f1-score   support
+
+         Low      0.646     0.872     0.742       413
+      Medium      0.692     0.570     0.625       604
+        High      0.792     0.700     0.743       496
+    Critical      0.685     0.851     0.759        87
+
+    accuracy                          0.703      1600
+   macro avg      0.704     0.748     0.717      1600
+weighted avg      0.711     0.703     0.699      1600

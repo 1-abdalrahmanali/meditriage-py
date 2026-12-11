@@ -1,0 +1,22 @@
+{
+  "critical_threshold": 0.18,
+  "test_metrics": {
+    "model": "Random Forest + critical override (t=0.18)",
+    "accuracy": 0.785,
+    "macro_precision": 0.7570252542633418,
+    "macro_recall": 0.8276591517378804,
+    "macro_f1": 0.7772974089479541,
+    "critical_precision": 0.5862068965517241,
+    "critical_recall": 0.9770114942528736,
+    "critical_f1": 0.7327586206896551,
+    "under_triage_rate": 0.113125,
+    "over_triage_rate": 0.101875,
+    "cv_macro_f1_mean": NaN,
+    "cv_macro_f1_std": NaN,
+    "train_time_s": NaN
+  },
+  "rf_params": {
+    "model__max_depth": null,
+    "model__max_features": "sqrt"
+  }
+}
